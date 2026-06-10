@@ -9,6 +9,7 @@ pub const SYS_CAP_REVOKE: u64 = 6;
 pub const SYS_MEM_MAP: u64 = 7;
 pub const SYS_ENDPOINT_CREATE: u64 = 8;
 pub const SYS_EXEC: u64 = 9;
+pub const SYS_IPC_RECV_BLOCK: u64 = 10;
 
 /// Syscall 0 argument
 #[inline(always)]
@@ -161,4 +162,16 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
     // En userspace : logguer et exit avec code d'erreur
     log("PANIC");
     exit(1)
+}
+
+pub fn ipc_recv_blocking(cap_id: u64, endpoint_id: u64, buf: &mut [u8]) -> i64 {
+    unsafe {
+        syscall4(
+            SYS_IPC_RECV_BLOCK,
+            cap_id,
+            endpoint_id,
+            buf.as_mut_ptr() as u64,
+            buf.len() as u64,
+        )
+    }
 }
